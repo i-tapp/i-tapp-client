@@ -1,5 +1,5 @@
 "use server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import axios, { AxiosInstance } from "axios";
 import { env } from "@/utils";
@@ -24,6 +24,23 @@ axiosInstance.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
     config.headers["G-PlaceIT-build"] = process.env.NEXT_PUBLIC_BUILD_KEY;
+    // Tell the API who the real visitor is, so its rate limit counts each
+    // person separately instead of everyone sharing this server's address.
+    // The secret proves the header comes from us (see INTERNAL_PROXY_SECRET).
+    try {
+      const secret = process.env.INTERNAL_PROXY_SECRET;
+      if (secret) {
+        const h = await headers();
+        const visitor =
+          h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
+        if (visitor) {
+          config.headers["X-Client-IP"] = visitor;
+          config.headers["X-PlaceIT-Proxy"] = secret;
+        }
+      }
+    } catch {
+      // No request context (e.g. at build time): counted by this server's address as before.
+    }
     return config;
   },
   (error) => {

@@ -18,12 +18,18 @@ if (!API_BASE_URL) {
   process.exit(1);
 }
 
-async function me(token: string) {
+async function me(token: string, visitorIp?: string) {
   try {
+    // Pass the real visitor along so the API's rate limit counts each person
+    // separately (see INTERNAL_PROXY_SECRET); without the secret nothing is sent.
+    const secret = process.env.INTERNAL_PROXY_SECRET;
+    const visitorHeaders: Record<string, string> =
+      secret && visitorIp ? { "X-Client-IP": visitorIp, "X-PlaceIT-Proxy": secret } : {};
     const res = await fetch(`${API_BASE_URL}/auth/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
         "G-PlaceIT-build": process.env.NEXT_PUBLIC_BUILD_KEY ?? "",
+        ...visitorHeaders,
       },
       cache: "no-store",
     });
@@ -112,7 +118,11 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(new URL("/signin", req.url));
     }
 
-    const profile = await me(token);
+    const visitorIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      undefined;
+    const profile = await me(token, visitorIp);
 
     if (!profile) {
       const response = NextResponse.redirect(new URL("/signin", req.url));
