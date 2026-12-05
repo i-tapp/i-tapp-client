@@ -1,6 +1,7 @@
 "use client";
 
 import { listingText } from "@/utils/listing-text";
+import { ApplyNotice } from "@/components/apply-notice";
 import Image from "next/image";
 import { getApplyAvailability } from "@/utils/opportunity-availability";
 import moment from "moment";
@@ -377,6 +378,7 @@ export default function OpportunityDetailModal({
 
             {/* Sticky CTA footer */}
             <div className="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4">
+              {isOpen && <ApplyNotice className="mb-3" />}
               <div className="flex flex-col sm:flex-row items-center gap-3 justify-between">
                 <p className="text-xs text-gray-400 text-center sm:text-left">
                   Only students can apply. Sign in required.

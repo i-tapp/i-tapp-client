@@ -41,6 +41,7 @@ import { toast } from "react-toastify";
 import dp from "@/assets/images/dp.png";
 import moment from "moment";
 import { PostedDate } from "@/components/posted-date";
+import { ApplyNotice } from "@/components/apply-notice";
 import { listingText } from "@/utils/listing-text";
 
 export default function OpportunityDetailsContent({
@@ -483,6 +484,7 @@ export default function OpportunityDetailsContent({
         {isClosed && (!exists || isWithdrawn) && availability.message && (
           <p className="mb-2 text-center text-[11px] text-gray-500">{availability.message}</p>
         )}
+        {!isClosed && (!exists || isWithdrawn || isFormPending) && <ApplyNotice className="mb-2" />}
         <div className="flex gap-2">
           {/* Primary action */}
           {(!exists || isWithdrawn || isFormPending) ? (

@@ -21,6 +21,7 @@ import { cn } from "@/utils/tailwind";
 import { getApplyAvailability } from "@/utils/opportunity-availability";
 import { ShareOpportunityButton } from "@/components/share-opportunity-button";
 import { PostedDate } from "@/components/posted-date";
+import { ApplyNotice } from "@/components/apply-notice";
 import { listingText } from "@/utils/listing-text";
 
 export default function PPADetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
@@ -344,6 +345,7 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
           </div>
         ) : showApplyModal ? (
           <div className="space-y-3">
+            <ApplyNotice />
             <textarea
               rows={3}
               placeholder="Cover letter (optional) — tell this company why you're a great fit..."
@@ -368,16 +370,19 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
             </div>
           </div>
         ) : availability.canApply ? (
-          <Button
-            onClick={() => (method === "direct" ? setShowApplyModal(true) : setExternalOpen(true))}
-            className="w-full"
-          >
-            {isFormPending
-              ? "Continue to company's form"
-              : method === "form"
-                ? "Apply on company's form"
-                : "Apply to this PPA"}
-          </Button>
+          <div className="space-y-3">
+            <ApplyNotice />
+            <Button
+              onClick={() => (method === "direct" ? setShowApplyModal(true) : setExternalOpen(true))}
+              className="w-full"
+            >
+              {isFormPending
+                ? "Continue to company's form"
+                : method === "form"
+                  ? "Apply on company's form"
+                  : "Apply to this PPA"}
+            </Button>
+          </div>
         ) : (
           <div className="space-y-2">
             <Button disabled className="w-full">
