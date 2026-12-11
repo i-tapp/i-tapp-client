@@ -255,12 +255,12 @@ export default function CandidateProfile() {
                 const docs = isCorps
                   ? [
                       { label: "Call-Up Letter", url: corps?.callUpLetter },
-                      { label: "CV", url: corps?.cv },
+                      { label: applicationDetails?.resumeUrl ? "CV (sent with this application)" : "CV", url: applicationDetails?.resumeUrl || corps?.cv },
                       { label: "Relocation Letter", url: corps?.relocationLetter },
                     ]
                   : [
                       { label: "IT Letter", url: student?.itLetter },
-                      { label: "CV", url: student?.cv },
+                      { label: applicationDetails?.resumeUrl ? "CV (sent with this application)" : "CV", url: applicationDetails?.resumeUrl || student?.cv },
                       { label: "Transcript", url: student?.transcript },
                       { label: "ID", url: student?.idDocument },
                       { label: "Other Document", url: student?.otherDocument },

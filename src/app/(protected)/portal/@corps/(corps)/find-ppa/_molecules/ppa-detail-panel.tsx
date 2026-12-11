@@ -22,6 +22,7 @@ import { getApplyAvailability } from "@/utils/opportunity-availability";
 import { ShareOpportunityButton } from "@/components/share-opportunity-button";
 import { PostedDate } from "@/components/posted-date";
 import { ApplyNotice } from "@/components/apply-notice";
+import { CvChoice, useCvChoice } from "@/components/cv-choice";
 import { listingText } from "@/utils/listing-text";
 
 export default function PPADetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
@@ -31,6 +32,8 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
   const [coverLetter, setCoverLetter] = useState("");
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [pendingCoverLetter, setPendingCoverLetter] = useState<string | undefined>();
+  const [pendingResumeUrl, setPendingResumeUrl] = useState<string | undefined>();
+  const cv = useCvChoice();
   const [paymentPrompt, setPaymentPrompt] = useState<{ fee: number } | null>(null);
   // Email / form listings: the apply dialog, and what was entered in it (kept
   // through the payment step so the application is created with it).
@@ -51,7 +54,7 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
         toast.info("You've already paid the one-time fee - submitting your application.");
         if (ppa?.applicationMethod === "email" && pendingExternal) applyExternalAction({ id, ...pendingExternal });
         else if (ppa?.applicationMethod === "form") setExternalOpen(true); // fee paid: open the company's form
-        else apply({ id, coverLetter: pendingCoverLetter });
+        else apply({ id, coverLetter: pendingCoverLetter, resumeUrl: pendingResumeUrl });
         return;
       }
       if (res?.data?.authorizationUrl) {
@@ -353,14 +356,20 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
               onChange={(e) => setCoverLetter(e.target.value)}
               className="w-full rounded-lg border border-gray-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
             />
+            <CvChoice choice={cv} />
             <div className="flex gap-2">
               <Button
                 disabled={isApplying || isInitingPayment || !availability.canApply}
                 onClick={() => {
                   if (!availability.canApply) return;
+                  if (cv.problem) {
+                    toast.error(cv.problem);
+                    return;
+                  }
                   const cl = coverLetter || undefined;
                   setPendingCoverLetter(cl);
-                  apply({ id, coverLetter: cl });
+                  setPendingResumeUrl(cv.resumeUrl);
+                  apply({ id, coverLetter: cl, resumeUrl: cv.resumeUrl });
                 }}
                 className="flex-1"
               >
@@ -439,7 +448,7 @@ export default function PPADetailPanel({ id, onClose }: { id: string; onClose: (
                 className="flex-1"
                 disabled={isInitingPayment}
                 onClick={() => {
-                  initPayment({ opportunityId: id, coverLetter: pendingCoverLetter, ...(pendingExternal ?? {}) });
+                  initPayment({ opportunityId: id, coverLetter: pendingCoverLetter, resumeUrl: pendingResumeUrl, ...(pendingExternal ?? {}) });
                   setPaymentPrompt(null);
                 }}
               >

@@ -22,9 +22,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CvChoice, useCvChoice } from "@/components/cv-choice";
 
 export type ExternalPayload = {
   coverLetter?: string;
+  /** A CV uploaded just for this application (otherwise the profile CV is used). */
+  resumeUrl?: string;
   documents: { type: string; url: string; name?: string }[];
   answers: { questionId: string; answer: string }[];
 };
@@ -134,6 +137,7 @@ function EmailFlow({
     }
   }, [draft]);
 
+  const cv = useCvChoice();
   const [docs, setDocs] = useState<Record<string, { url: string; name?: string }>>({});
   const [uploading, setUploading] = useState<string | null>(null);
   const [portfolio, setPortfolio] = useState("");
@@ -172,9 +176,10 @@ function EmailFlow({
     for (const q of questions) {
       if (q.required && !(answers[q.id] ?? "").trim()) out.push(`Answer: ${q.label}`);
     }
+    if (cv.problem) out.push(cv.problem);
     if (needsConsent && !agreed) out.push("Agree to share your details with this company");
     return out;
-  }, [fromProfile, needsCoverLetter, coverLetter, uploadTypes, docs, required, portfolio, questions, answers, needsConsent, agreed]);
+  }, [fromProfile, needsCoverLetter, coverLetter, uploadTypes, docs, required, portfolio, questions, answers, needsConsent, agreed, cv.problem]);
 
   const submit = async () => {
     if (problems.length) {
@@ -200,6 +205,7 @@ function EmailFlow({
       ];
       onSubmit({
         coverLetter: needsCoverLetter ? coverLetter.trim() : undefined,
+        resumeUrl: cv.resumeUrl,
         documents,
         answers: questions
           .filter((q) => (answers[q.id] ?? "").trim())
@@ -235,6 +241,8 @@ function EmailFlow({
             ? "Your IT (SIWES) letter from your profile is attached automatically. Your CV is attached too if you've added one (optional)."
             : "Your CV from your profile is attached automatically."}
         </div>
+
+        <CvChoice choice={cv} />
 
         {needsCoverLetter && (
           <div>

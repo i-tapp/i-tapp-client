@@ -24,6 +24,7 @@ export const applyExternal = actionClient
     z.object({
       id: z.string().min(1),
       coverLetter: z.string().optional(),
+      resumeUrl: z.string().optional(),
       documents: z.array(documentSchema).optional(),
       answers: z.array(answerSchema).optional(),
     }),
